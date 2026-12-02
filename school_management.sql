@@ -1,0 +1,117 @@
+CREATE DATABASE IF NOT EXISTS school_management;
+USE school_management;
+
+CREATE TABLE CLASS (
+    Class_ID INT PRIMARY KEY,
+    Class_Name VARCHAR(30) NOT NULL,
+    Section VARCHAR(10) NOT NULL,
+    Academic_Year SMALLINT NOT NULL
+);
+
+CREATE TABLE STUDENT (
+    Student_ID INT PRIMARY KEY,
+    Full_Name VARCHAR(100) NOT NULL,
+    Date_of_Birth DATE NOT NULL,
+    Gender VARCHAR(10),
+    Address VARCHAR(255),
+    Guardian_Information VARCHAR(255),
+    Admission_Date DATE NOT NULL,
+    Status VARCHAR(15),
+    Class_ID INT,
+    FOREIGN KEY (Class_ID) REFERENCES CLASS(Class_ID)
+);
+
+CREATE TABLE TEACHER (
+    Teacher_ID INT PRIMARY KEY,
+    Full_Name VARCHAR(100) NOT NULL,
+    Qualification VARCHAR(100),
+    Specialization VARCHAR(100),
+    Phone_Number VARCHAR(20),
+    Email VARCHAR(100) UNIQUE,
+    Joining_Date DATE NOT NULL
+);
+
+CREATE TABLE SUBJECT (
+    Subject_ID INT PRIMARY KEY,
+    Subject_Name VARCHAR(100) NOT NULL,
+    Subject_Code VARCHAR(20) UNIQUE,
+    Credit_Hours DECIMAL(4,1) NOT NULL
+);
+
+CREATE TABLE EXAMINATION (
+    Exam_ID INT PRIMARY KEY,
+    Exam_Name VARCHAR(100) NOT NULL,
+    Exam_Date DATE NOT NULL,
+    Total_Marks DECIMAL(6,2) NOT NULL,
+    Academic_Term VARCHAR(30) NOT NULL
+);
+
+CREATE TABLE ATTENDANCE (
+    Attendance_ID INT PRIMARY KEY,
+    Student_ID INT,
+    Attendance_Date DATE,
+    Attendance_Status VARCHAR(10),
+    FOREIGN KEY (Student_ID) REFERENCES STUDENT(Student_ID)
+);
+
+CREATE TABLE RESULT (
+    Result_ID INT PRIMARY KEY,
+    Student_ID INT NOT NULL,
+    Exam_ID INT NOT NULL,
+    Subject_ID INT NOT NULL,
+    Marks_Obtained DECIMAL(5,2),
+    Grade VARCHAR(5),
+    GPA DECIMAL(3,2),
+    Remarks VARCHAR(255),
+    FOREIGN KEY (Student_ID) REFERENCES STUDENT(Student_ID),
+    FOREIGN KEY (Exam_ID) REFERENCES EXAMINATION(Exam_ID),
+    FOREIGN KEY (Subject_ID) REFERENCES SUBJECT(Subject_ID),
+    UNIQUE (Student_ID, Exam_ID, Subject_ID)
+);
+
+CREATE TABLE FEE_PAYMENT (
+    Payment_ID INT PRIMARY KEY,
+    Student_ID INT NOT NULL,
+    Fee_Type VARCHAR(50) NOT NULL,
+    Amount DECIMAL(10,2) NOT NULL,
+    Payment_Date DATE NOT NULL,
+    Payment_Status VARCHAR(20) NOT NULL,
+    FOREIGN KEY (Student_ID) REFERENCES STUDENT(Student_ID)
+);
+
+
+CREATE TABLE TEACHES (
+    Teaches_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Teacher_ID INT NOT NULL,
+    Subject_ID INT NOT NULL,
+    FOREIGN KEY (Teacher_ID) REFERENCES TEACHER(Teacher_ID),
+    FOREIGN KEY (Subject_ID) REFERENCES SUBJECT(Subject_ID),
+    UNIQUE (Teacher_ID, Subject_ID)
+);
+
+
+CREATE TABLE OFFERS (
+    Offers_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Class_ID INT NOT NULL,
+    Subject_ID INT NOT NULL,
+    FOREIGN KEY (Class_ID) REFERENCES CLASS(Class_ID),
+    FOREIGN KEY (Subject_ID) REFERENCES SUBJECT(Subject_ID),
+    UNIQUE (Class_ID, Subject_ID)
+);
+
+
+CREATE TABLE INCLUDES (
+    Includes_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Exam_ID INT NOT NULL,
+    Subject_ID INT NOT NULL,
+    FOREIGN KEY (Exam_ID) REFERENCES EXAMINATION(Exam_ID),
+    FOREIGN KEY (Subject_ID) REFERENCES SUBJECT(Subject_ID),
+    UNIQUE (Exam_ID, Subject_ID)
+);
+
+CREATE TABLE USERS (
+    User_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Username VARCHAR(50) NOT NULL UNIQUE,
+    Email VARCHAR(100) NOT NULL UNIQUE,
+    Password_Hash VARCHAR(255) NOT NULL
+);
